@@ -39,6 +39,12 @@
   - Khi gọi `runner.run_async()` trực tiếp trong khối `with propagate_attributes(...):`, mọi awaitable và async generator của Google ADK (`invocation [hello_app]`, `agent_run [hello_agent]`, `call_llm`, `say_hello`) đều chạy trên cùng event loop và kế thừa nguyên vẹn `ContextVar`, nên các thuộc tính `hello-agent-request`, `tags`, `metadata` được lan truyền vào mọi span của trace `0475c17f102e0b5003cfd3ace74f4a4f`.
   - Ngược lại, `runner.run()` là wrapper đồng bộ thường tạo thread phụ/event loop mới (`asyncio.run` trên worker thread) khiến `ContextVar` từ thread chính không tự động truyền sang span bên trong ADK, dẫn đến mất `trace_name`, `tags` và `metadata` (như quan sát ở Example 1 trace `1d6de6e9a8a2977ddc9ae51fe172d0c4` không mang tag/metadata tùy biến).
 
+  - Bản xuất trace CP1 từ Langfuse API (đã che key/email): [cp1-langfuse-traces.txt](../../submission/evidence/cp1-langfuse-traces.txt)
+    ![cp1-trace-example1](../../submission/evidence/cp1-trace-example1.png)
+    ![cp1-trace-named](../../submission/evidence/cp1-trace-named.png)
+    ![cp1-trace-pipeline](../../submission/evidence/cp1-trace-pipeline.png)
+    ![cp1-trace-score](../../submission/evidence/cp1-trace-score.png)
+
 ## 3. CP2 — Release unit và baseline
 
 - **Digest của `v1` (`release/bundles/v1.yaml`):** `sha256:417e8368e80dc27a` (đã đăng ký trong [registry.json](../../release/registry.json), `langfuse_version = 1`).
@@ -65,6 +71,12 @@
   - Khi sửa thử `temperature: 0.2` → `0.3` trong `release/bundles/v1.yaml` và chạy `python src/run.py eval --label production`, hệ thống lập tức chặn và báo lỗi:
     `File release/bundles/v1.yaml đã bị sửa sau khi đăng ký: digest sha256:f749318531a3be89 khác sha256:417e8368e80dc27a trong registry. Version là bất biến — hoàn tác thay đổi và tạo bundle mới.` (Sau đó đã hoàn tác nguyên trạng bằng `git checkout -- release/bundles/v1.yaml`).
   - Thiết kế này đúng vì **version trong registry là bất biến (immutable)**, còn nhãn `production` là con trỏ di động. Nếu cho phép sửa tại chỗ file `v1.yaml` sau khi phát hành, định danh `v1` không còn tương ứng với hành vi đã kiểm thử và khi xảy ra sự cố sẽ không thể rollback về đúng cấu hình cũ.
+
+  - Ảnh Langfuse Tracing lọc theo `version = v1-417e8368` (115 observation của lần eval baseline `triage:baseline`, khác hẳn `v2-9d96f3bd`, `v3-429a638a`, `cand-*`):
+    ![cp2-langfuse-filter-v1](../../submission/evidence/cp2-langfuse-filter-v1.png)
+  - Bản xuất trace CP2 (`v1` filter): [cp2-langfuse-traces.txt](../../submission/evidence/cp2-langfuse-traces.txt)
+    ![cp2-trace-v1-1](../../submission/evidence/cp2-trace-v1-1.png)
+    ![cp2-trace-v1-2](../../submission/evidence/cp2-trace-v1-2.png)
 
 ## 4. CP3 — Eval gate
 
@@ -122,6 +134,7 @@
 - **PR và CI `eval-gate` xanh:**
   - PR #1 (đã merge): https://github.com/ArsNeonci/K5-Track2-DAY26-ChuQuangLinh-2A202603809-LLMOps-AgentOps-Release-Observability/pull/1
   - Workflow run `eval-gate` xanh (`49000138523`, passed `pytest -q` và `python src/run.py ci --candidate release/bundles/v2.yaml` trong 11s): https://github.com/ArsNeonci/K5-Track2-DAY26-ChuQuangLinh-2A202603809-LLMOps-AgentOps-Release-Observability/actions/runs/49000138523 (log tại [cp4-ci-v2-run.txt](../../submission/evidence/cp4-ci-v2-run.txt)).
+    ![CI xanh v2](../../submission/evidence/cp4-pr-green.png)
 - **So sánh trace `v1` và `v2` trên cùng một ticket:**
   - **Ticket `T006`** (gold `hoan_tien / P2 / escalate=False`):
     - `v1`: trace `aed6b3a0c2dc8057c79121c84e7228e4` (https://jp.cloud.langfuse.com/project/cmxkn6oim027gad0ekh1za5oa/traces/aed6b3a0c2dc8057c79121c84e7228e4) → đoán `escalate: true` (sai).
@@ -132,6 +145,10 @@
   - **Ticket `T016`** (gold `sai_dia_chi / P2 / escalate=False`):
     - `v1`: trace `eb1dd578ee60a72ae4f055f077e1e839` → đoán `P3`, `escalate: true` (sai 2 trường).
     - `v2`: trace `84eb971c0818034b4bc7618aeb2c435f` (https://jp.cloud.langfuse.com/project/cmxkn6oim027gad0ekh1za5oa/traces/84eb971c0818034b4bc7618aeb2c435f) → đoán `P2`, `escalate: false` (đúng 3/3 trường).
+
+  - Bản xuất trace CP4 (`v1` vs `v2` trên `T006`): [cp4-langfuse-traces.txt](../../submission/evidence/cp4-langfuse-traces.txt)
+    ![cp2-trace-v1-1](../../submission/evidence/cp2-trace-v1-1.png)
+    ![cp4-trace-v2](../../submission/evidence/cp4-trace-v2.png)
 
 ## 6. CP5 — Báo cáo sự cố hotfix
 
@@ -172,6 +189,11 @@
 - **Link PR có check `eval-gate` đỏ (giữ nguyên mở, KHÔNG merge):**
   - PR #2: https://github.com/ArsNeonci/K5-Track2-DAY26-ChuQuangLinh-2A202603809-LLMOps-AgentOps-Release-Observability/pull/2
   - Workflow run `eval-gate` đỏ (`49000288705`, exit code 1): https://github.com/ArsNeonci/K5-Track2-DAY26-ChuQuangLinh-2A202603809-LLMOps-AgentOps-Release-Observability/actions/runs/49000288705 (log tại [cp5-ci-v3-hotfix-run.txt](../../submission/evidence/cp5-ci-v3-hotfix-run.txt)).
+    ![CI đỏ v3-hotfix](../../submission/evidence/cp5-pr-red.png)
+
+  - Bản xuất trace CP5 (`v3-hotfix` lỗi tool `lookup_order`): [cp5-langfuse-traces.txt](../../submission/evidence/cp5-langfuse-traces.txt)
+    ![cp5-trace-hotfix-1](../../submission/evidence/cp5-trace-hotfix-1.png)
+    ![cp5-trace-hotfix-2](../../submission/evidence/cp5-trace-hotfix-2.png)
 
 ## 7. Bonus
 
@@ -209,13 +231,15 @@
 3. **Google ADK `Workflow` edge syntax trong `google-adk 2.16.1`:**
    - **Hiện tượng:** `part1_adk_tracing.py` import `Workflow` từ `google.adk.workflow` nhưng chưa import `START`.
    - **Cách xử lý:** Kiểm tra trực tiếp chữ ký `Workflow` và `Graph.from_edge_items` trong `.venv`: `edges` nhận tuple chuỗi `"START"` (`edges=[("START", researcher, writer)]`), nhờ vậy chạy đúng pipeline tuần tự mà không sửa ngoài vùng `TODO 5`.
-4. **Chụp ảnh giao diện Chrome tự động chưa kết nối được DevTools:**
-   - **Hiện tượng:** Chrome trên máy chưa bật `--remote-debugging` (`DevToolsActivePort` không tồn tại) nên agent trình duyệt không tự chụp ảnh PNG từ Chrome được; tuy nhiên toàn bộ log CI, diff, gate và trace IDs thật trên Langfuse Cloud đã được lưu và đối chiếu qua API.
+4. **Chụp ảnh trace Langfuse khi trace không public:**
+   - **Hiện tượng:** Trace trên Langfuse Cloud mặc định chỉ thành viên project xem được; API v3 `/api/public/ingestion` (cập nhật trace) đã bị gỡ từ 16/11/2026 nên không đổi cờ `public` cho trace đã tạo qua API cũ được. Hàm SDK `set_current_trace_as_public()` chỉ áp dụng khi trace đang được tạo.
+   - **Cách xử lý:** Bật `chrome://inspect/#remote-debugging` và chụp từng trace qua Chrome DevTools Protocol trên phiên đã đăng nhập, lưu vào `submission/evidence/cp*-trace-*.png` (không lộ key/email). Lưu thêm bản xuất dữ liệu trace qua API v2 (`submission/evidence/cp*-langfuse-traces.txt`) để đối chiếu.
+   - **Ghi chú:** Trong lúc thử bật public bằng OpenTelemetry (`langfuse.trace.public = true`), mỗi trace được gắn thêm một span rỗng `share-trace-public` (thấy trong ảnh). Span này không thuộc lần chạy gốc, không có input/output và không ảnh hưởng metric/report.
 
 ## 9. Tự đánh giá
 
 - **Điểm tự chấm theo `RUBRIC.md`:**
-  - **C1 — Trace agent ADK:** `8–10 / 10` (đủ 4 trace thật trên Langfuse đúng span/tag/metadata/score, code TODO 2–7 chạy sạch, giải thích chuẩn `run_async()`; cần bổ sung/bật Share công khai hoặc chụp ảnh 4 trace trên giao diện web nếu máy chấm yêu cầu file PNG).
+  - **C1 — Trace agent ADK:** `10 / 10` (đủ 4 trace thật trên Langfuse đúng span/tag/metadata/score, có ảnh chụp 4 trace trong `submission/evidence/cp1-trace-*.png`, code TODO 2–7 chạy sạch, giải thích chuẩn `run_async()`).
   - **C2 — Release unit và baseline:** `15 / 15` (`compute_digest` qua cả test công khai và test ẩn tự viết, `registry.json` chuẩn, report `eval-v1-417e8368.json` có `traced=true`, chỉ ra đúng field yếu nhất `escalate` 60% kèm 3 trace minh họa và thử nghiệm immutability).
   - **C3 — Eval gate:** `25 / 25` (`decide` xử lý đủ 5 check và mọi trường hợp biên `INCONCLUSIVE`, lưu đủ 2 log `cp3-gate-inconclusive.txt` và `cp3-gate-scratch.txt`, giải thích đầy đủ).
   - **C4 — Candidate và phát hành:** `19–20 / 20` (`decide_and_record` qua toàn bộ test, `v2.yaml` nâng `score` 68.3% → 88.3% và `escalate` 60% → 90% trong giới hạn policy, audit có `paused` rồi `promoted`, PR #1 đã merge kèm run `eval-gate` xanh `49000138523` và 3 cặp trace so sánh `v1`/`v2`).

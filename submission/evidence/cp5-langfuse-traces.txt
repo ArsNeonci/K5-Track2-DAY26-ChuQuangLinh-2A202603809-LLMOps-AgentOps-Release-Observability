@@ -1,0 +1,16 @@
+# CP5 - v3-hotfix tool errors
+# Exported read-only from Langfuse API v2 (/api/public/v2/observations). Keys/emails redacted.
+
+=== Trace 56841f391447429f538b33b01a6f8149 ===
+url: https://jp.cloud.langfuse.com/project/cmxkn6oim027gad0ekh1za5oa/traces/56841f391447429f538b33b01a6f8149
+root: triage | version: v3-429a638a | env: default | user: 2A202603809 | session: eval-main-59a55784
+start: 2026-12-12T16:54:07.953Z | observations: 2 | total tokens: 386 | total cost: 0.00008535
+  - [TOOL] lookup_order level=ERROR tokens=0 cost=None status="400 Bad Request: missing required parameter 'order_id'"
+  - [GENERATION] triage level=DEFAULT tokens=386 cost=8.535e-05
+
+=== Trace 3ad1257606a937adfb895c3b41310878 ===
+url: https://jp.cloud.langfuse.com/project/cmxkn6oim027gad0ekh1za5oa/traces/3ad1257606a937adfb895c3b41310878
+root: triage | version: v3-429a638a | env: default | user: 2A202603809 | session: eval-main-59a55784
+start: 2026-12-12T16:54:07.953Z | observations: 2 | total tokens: 376 | total cost: 0.00008385
+  - [GENERATION] triage level=DEFAULT tokens=376 cost=8.3849999e-05
+  - [TOOL] lookup_order level=ERROR tokens=0 cost=None status="400 Bad Request: missing required parameter 'order_id'"

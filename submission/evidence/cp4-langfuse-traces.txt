@@ -1,0 +1,14 @@
+# CP4 - v1 vs v2 on T006
+# Exported read-only from Langfuse API v2 (/api/public/v2/observations). Keys/emails redacted.
+
+=== Trace aed6b3a0c2dc8057c79121c84e7228e4 ===
+url: https://jp.cloud.langfuse.com/project/cmxkn6oim027gad0ekh1za5oa/traces/aed6b3a0c2dc8057c79121c84e7228e4
+root: triage | version: v1-417e8368 | env: default | user: 2A202603809 | session: eval-main-239f988e
+start: 2026-12-12T16:46:49.190Z | observations: 1 | total tokens: 239 | total cost: 0.00006330
+  - [GENERATION] triage level=DEFAULT tokens=239 cost=6.33e-05
+
+=== Trace 909559f23beebeb89d82371104a32929 ===
+url: https://jp.cloud.langfuse.com/project/cmxkn6oim027gad0ekh1za5oa/traces/909559f23beebeb89d82371104a32929
+root: triage | version: cand-9d96f3bd | env: default | user: 2A202603809 | session: candidate-9573d033
+start: 2026-12-12T16:52:37.428Z | observations: 1 | total tokens: 370 | total cost: 0.00008340
+  - [GENERATION] triage level=DEFAULT tokens=370 cost=8.34e-05
