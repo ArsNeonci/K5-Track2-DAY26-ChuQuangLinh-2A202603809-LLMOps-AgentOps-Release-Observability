@@ -18,6 +18,15 @@
       "commit_message": "v2: bo sung quy tac phan loai escalate, priority P1-P3 va vi du JSON",
       "created_at": "2026-12-12T16:52:34+00:00",
       "langfuse_version": 2
+    },
+    {
+      "version": 3,
+      "digest": "sha256:429a638aa0151823",
+      "bundle_path": "release/bundles/v3-hotfix.yaml",
+      "model": "logix-mini",
+      "commit_message": "Đồng bộ naming camelCase theo Order API v2",
+      "created_at": "2026-12-12T16:54:01+00:00",
+      "langfuse_version": 3
     }
   ],
   "labels": {
@@ -37,6 +46,20 @@
       "to": 2,
       "at": "2026-12-12T16:52:38+00:00",
       "reason": "promote rel-63f4c85f3b"
+    },
+    {
+      "label": "production",
+      "from": 2,
+      "to": 3,
+      "at": "2026-12-12T16:54:06+00:00",
+      "reason": "override emergency-promotion-v1: Sales yeu cau phat hanh khan cap hotfix Order API v2 luc 23h (INC-2026-03809)"
+    },
+    {
+      "label": "production",
+      "from": 3,
+      "to": 2,
+      "at": "2026-12-12T16:54:10+00:00",
+      "reason": "rollback: Rollback khan cap ve v2 do tham so orderId sai schema gay 100% tool error tren lookup_order (INC-2026-03809)"
     }
   ]
 }

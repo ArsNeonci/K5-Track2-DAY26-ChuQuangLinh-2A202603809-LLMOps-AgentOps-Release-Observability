@@ -1,0 +1,8 @@
+﻿category      của bạn   cao điểm
+  giao_tre       55.0%    57.5%
+  hang_hong       5.0%     5.0%
+  sai_dia_chi    10.0%    17.5%
+  hoan_tien      20.0%    10.0%
+  khac           10.0%    10.0%
+PSI = 0.1124 -> watch
+
